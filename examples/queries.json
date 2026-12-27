@@ -1,0 +1,22 @@
+[
+  {
+    "question": "Find the distance expression",
+    "terms": [
+      "s"
+    ],
+    "ids": [
+      "fixture-A-1"
+    ],
+    "expected": "/equations/fixture-A-1"
+  },
+  {
+    "question": "Find the velocity expression",
+    "terms": [
+      "v"
+    ],
+    "ids": [
+      "fixture-A-2"
+    ],
+    "expected": "/equations/fixture-A-2"
+  }
+]

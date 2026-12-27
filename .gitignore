@@ -7,3 +7,6 @@ dist/
 *.pdf
 *.json
 *.zip
+!src/math_understanding/documents/document.schema.json
+!examples/queries.json
+!examples/answers.json

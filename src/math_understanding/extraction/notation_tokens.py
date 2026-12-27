@@ -214,3 +214,48 @@ def styled(body, variant):
     style = {"bold": "mathbf", "italic": "mathit", "normal": "mathrm", "double-struck": "mathbb",
              "script": "mathcal", "sans-serif": "mathsf", "monospace": "mathtt"}.get(variant)
     return f"\\{style}{{{body}}}" if style else f"{variant}({body})" if variant else body
+
+
+def identifiers(doc, unit, sources, mode):
+    """Preserve originals, offsets, compound components and provisional identity."""
+    outcomes = []
+    for choices in sources:
+        suitable = [r for r in choices if r["kind"] != "pmml" or mode == "structured"]
+        if not suitable:
+            continue
+        rep = suitable[0]
+        if mode == "structured" and rep["status"] == "unsupported":
+            rep = next((r for r in suitable if r["kind"] == "pmml" and r["status"] == "ok"), rep)
+        atoms = presentation_atoms(rep["value"]) if rep["kind"] == "pmml" else tex_atoms(rep["value"], mode == "structured")
+        for atom in atoms:
+            raw, decision = atom.raw, atom.decision
+            if rep["origin"] in ("pdf_geometry", "reconstruction") and decision == "included":
+                decision = "uncertain"
+            ident = (unit["unit_id"], rep["rep_id"], atom.start, atom.end, atom.xpath, mode, raw)
+            oid = "o-" + sha256(repr(ident).encode()).hexdigest()[:20]
+            offsets = [atom.start, atom.end] if atom.start is not None else None
+            token_ids = [t["token_id"] for t in rep["tokens"] if offsets and
+                         atom.start <= t["start_cp"] < t["end_cp"] <= atom.end]
+            outcomes.append(dict(occurrence_id=oid, doc_id=doc["doc_id"], unit_id=unit["unit_id"],
+                                 export_id=unit["export_id"], rep_id=rep["rep_id"], token_ids=token_ids,
+                                 rep_cp=offsets, structural_xpath=atom.xpath, raw_notation=raw, surface_key=surface(raw),
+                                 role=atom.role, components=list(atom.components), decision=decision,
+                                 identity_status="provisional" if decision != "excluded" else "classified",
+                                 scope_hint=unit["group_id"], method_id="identifiers", arm=mode,
+                                 locators=rep["locators"], warnings=[atom.warning] if atom.warning else []))
+    return outcomes
+
+
+def inline_key(doc, unit, reps):
+    """Identify a single marked inline quantity for exact same-paper cue matching."""
+    best = next((r for r in reps if r["kind"] in ("raw_tex", "converter_tex") and r["value"]), None)
+    if best:
+        atoms = tex_atoms(best["value"], True)
+    else:
+        pmml = next((r for r in reps if r["kind"] == "pmml" and r["value"]), None)
+        atoms = presentation_atoms(pmml["value"]) if pmml else []
+    meaningful = [a for a in atoms if a.decision in ("included", "uncertain")]
+    if len(meaningful) == 1 and meaningful[0].decision == "included":
+        if not any(a.role in ("number", "elementary_operator") for a in atoms):
+            return surface(meaningful[0].raw)
+    return None

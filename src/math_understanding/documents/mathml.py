@@ -167,7 +167,7 @@ def optional_structures(doc, unit):
     method = ("formal_structure", "1")
     status = "ambiguous" if ambiguity else "not_attempted"
     detail = ("Application or juxtaposition cannot establish an operator." if ambiguity else
-              "General mathematical AST and operator-tree inference are outside the bounded pilot.")
+              "General mathematical AST and operator-tree inference are outside this parser.")
     outputs = [doc.representation(unit, kind, None, "derived", status=status, parent=parent,
                                   warning=detail, method=method)["rep_id"] for kind in ("ast", "opt")]
     doc.event(*method, status, detail, [parent["rep_id"]], outputs)

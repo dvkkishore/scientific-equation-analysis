@@ -4,6 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scientific-equation-analysis"
-version = "0.1.0"
+version = "0.2.0"
 requires-python = ">=3.11"
-dependencies = ["lxml==6.1.1", "latex2mathml==3.81.1"]
+dependencies = ["lxml==6.1.1", "latex2mathml==3.81.1", "jsonschema==4.26.0",
+                "pylatexenc==2.11", "pymupdf==1.28.2", "pypdf==7.4.2"]
+
+[tool.setuptools.package-data]
+"math_understanding.documents" = ["document.schema.json"]
